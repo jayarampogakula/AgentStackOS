@@ -1,74 +1,66 @@
-# React + TypeScript + Vite
+# AgentStackOS / GatiDesk (`airaos`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A multi-tenant **AI Agent, Voice Receptionist, Visual Workflow Builder, and Sales OS** platform built with React, TypeScript, Vite, and Express.
 
-Currently, two official plugins are available:
+## Overview
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+AgentStackOS (also branded as **GatiDesk**) provides a unified workspace for building, deploying, and managing AI agents, automated workflows, and voice/telephony receptionists across multiple tenants.
 
-## React Compiler
+### Key Features
+- **Agent Builder & AI Team Dashboard**: Create, configure, and toggle database-backed AI agents and multi-agent crews (`server/crewEngine.js`).
+- **Visual Workflow Builder**: Node-based workflow editor powered by `@xyflow/react` and executed via `server/workflowEngine.js`.
+- **Voice AI & Telephony**: Real-time voice/telephony integration using Twilio, WebSockets (`ws`), and Deepgram speech-to-text (`server/telephonyService.js`, `server/voiceProvider.js`).
+- **Multi-Tenant Auth & Encrypted Vault**: Tenant-isolated authentication and AES-encrypted API key storage (`server/auth.js`, `server/vault.js`).
+- **Admin & Super Admin Panels**: Tenant plan management, team management, and marketplace templates (including clinic, real estate, and general-purpose flows).
+- **Sales OS & Payments**: Sales OS routes (`server/salesOsRoutes.js`) and PhonePe payment gateway configuration.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- **Frontend**: React 19, TypeScript, Vite, `@xyflow/react`, `lucide-react`
+- **Backend**: Node.js (`>=22.13.0`), Express, WebSockets (`ws`), Redis, Twilio
+- **Storage**: Local JSON database (`server/db.json`) + optional Redis cache
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Project Structure
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```text
+├── src/                  # React + TypeScript frontend (components, auth, types)
+├── server/               # Express backend, workflow/crew engines, telephony, vault, seed
+├── public/               # Static assets & HTML docs
+├── .env.example          # Environment variable template
+├── local_setup_guide.md  # Local stack setup (WSL2, Docker, Dify, Cal.com, Chatwoot, n8n, etc.)
+├── deploy_guide.md       # Deployment guide
+├── Dockerfile            # Container build config
+└── nginx.conf            # Nginx reverse proxy config
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Getting Started
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+1. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-# gatidesk
+2. **Configure environment**
+   Copy `.env.example` to `.env` and fill in your API keys (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`, `DEEPGRAM_API_KEY`, `ENCRYPTION_KEY`, `REDIS_URL`, `PHONEPE_*`).
+
+3. **Seed database (optional)**
+   ```bash
+   npm run seed
+   ```
+
+4. **Run in development**
+   ```bash
+   npm run dev
+   ```
+   Starts both the Vite frontend and the Express backend (`server/index.js`).
+
+## Available Scripts
+
+- `npm run dev` — Run Vite dev server and Node backend concurrently
+- `npm run build` — Type-check (`tsc -b`) and build production bundle
+- `npm run server` / `npm start` — Start the Express backend (`node server/index.js`)
+- `npm run seed` — Seed initial data (`node server/seed.js`)
+- `npm run lint` — Run ESLint
+- `npm run preview` — Preview production build
+
+For full self-hosted stack setup and deployment instructions, see [`local_setup_guide.md`](./local_setup_guide.md) and [`deploy_guide.md`](./deploy_guide.md).
